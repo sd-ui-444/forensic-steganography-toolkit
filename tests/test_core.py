@@ -1,5 +1,6 @@
 
 import pytest
+from forensic_toolkit.models import ForensicsReport
 
 from forensic_toolkit.core import inspect_file
 from forensic_toolkit.registry import (
@@ -48,3 +49,22 @@ def test_unknown_file_rejected(tmp_path):
 
     with pytest.raises(ValueError):
         inspect_file(file_path)
+
+
+def test_inspect_returns_forensics_report(tmp_path):
+    png = (
+        b"\x89PNG\r\n\x1a\n"
+        + b"\x00\x00\x00\x00"
+        + b"IEND"
+        + b"\x00\x00\x00\x00"
+    )
+
+    file_path = tmp_path / "clean.png"
+    file_path.write_bytes(png)
+
+    result = inspect_file(file_path)
+
+    assert isinstance(result["report"], ForensicsReport)
+    assert result["report"].detected_format == "PNG"
+    assert result["report"].file_name == "clean.png"
+    assert result["report"].findings == []

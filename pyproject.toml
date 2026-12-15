@@ -1,0 +1,30 @@
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "forensic-steganography-toolkit"
+version = "0.1.0"
+description = "A modular digital forensics and steganography toolkit"
+requires-python = ">=3.15"
+dependencies = [
+    "pillow",
+    "numpy",
+    "cryptography",
+    "typer",
+    "rich"
+]
+
+[project.scripts]
+forensic-toolkit = "forensic_toolkit.cli:app"
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
