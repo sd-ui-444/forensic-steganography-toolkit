@@ -1,16 +1,12 @@
-
 from forensic_toolkit.plugins.base import FormatPlugin
+from forensic_toolkit.plugins.basic_plugin import BasicForensicPlugin
+from forensic_toolkit.plugins.image_plugin import ImagePlugin
 
 
-# Stores all registered plugins.
 plugin_registry: dict[str, FormatPlugin] = {}
 
 
 def register_plugin(format_name: str, plugin: FormatPlugin):
-    """
-    Register a plugin using its format name.
-    """
-
     format_name = format_name.upper()
 
     if format_name in plugin_registry:
@@ -20,10 +16,6 @@ def register_plugin(format_name: str, plugin: FormatPlugin):
 
 
 def get_plugin(format_name: str) -> FormatPlugin:
-    """
-    Retrieve a plugin using its format name.
-    """
-
     format_name = format_name.upper()
 
     if format_name not in plugin_registry:
@@ -33,21 +25,14 @@ def get_plugin(format_name: str) -> FormatPlugin:
 
 
 def list_plugins() -> list[str]:
-    """
-    Return all registered format names.
-    """
-
     return list(plugin_registry.keys())
 
 
+# Register image plugin
+image_plugin = ImagePlugin()
+register_plugin("PNG", image_plugin)
+register_plugin("BMP", image_plugin)
 
-from forensic_toolkit.plugins.basic_plugin import BasicForensicPlugin
-
-
-# Register our initial supported formats.
-for format_name in ("PNG", "BMP", "WAV", "PDF"):
-    register_plugin(
-        format_name,
-        BasicForensicPlugin(format_name)
-    )
-
+# Register basic plugins for other formats
+register_plugin("WAV", BasicForensicPlugin("WAV"))
+register_plugin("PDF", BasicForensicPlugin("PDF"))
