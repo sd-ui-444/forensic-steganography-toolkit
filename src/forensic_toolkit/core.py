@@ -29,13 +29,10 @@ def inspect_file(file_path: str | Path) -> dict:
         detected_format=detected_format,
         file_size=analysis["file_size"],
         magic_bytes=magic_bytes,
+        metadata=analysis.get("metadata", {}),
         trailing_data=analysis,
-        findings=(
-            ["Trailing data detected"]
-            if analysis["has_trailing_data"]
-            else []
-        ),
-    )
+        findings=(["Trailing data detected"] if analysis["has_trailing_data"] else []),
+)
 
     return {
         "file_name": report.file_name,
