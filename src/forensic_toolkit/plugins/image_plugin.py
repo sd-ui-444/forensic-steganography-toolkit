@@ -1,10 +1,15 @@
 
 from pathlib import Path
-
 from PIL import Image
 
 from forensic_toolkit.plugins.base import FormatPlugin
 from forensic_toolkit.trailing_data import scan_trailing_data
+
+from forensic_toolkit.image_forensics import (
+    analyze_channel_statistics,
+    analyze_bit_planes,
+    analyze_lsb_patterns,
+)
 
 
 class ImagePlugin(FormatPlugin):
@@ -20,7 +25,6 @@ class ImagePlugin(FormatPlugin):
 
     def analyze(self, file_path: str | Path) -> dict:
         with Image.open(file_path) as image:
-
             original_format = image.format
 
             if original_format not in self.SUPPORTED_FORMATS:
@@ -28,7 +32,6 @@ class ImagePlugin(FormatPlugin):
 
             image.load()
             rgb_image = image.convert("RGB")
-
             width, height = rgb_image.size
 
         result = scan_trailing_data(file_path, original_format)
@@ -42,6 +45,10 @@ class ImagePlugin(FormatPlugin):
             "lsb_capacity_bits": width * height * 3,
             "lsb_capacity_bytes": (width * height * 3) // 8,
         })
+
+        result["channel_statistics"] = analyze_channel_statistics(file_path)
+        result["bit_planes"] = analyze_bit_planes(file_path)
+        result["lsb_patterns"] = analyze_lsb_patterns(file_path)
 
         return result
 

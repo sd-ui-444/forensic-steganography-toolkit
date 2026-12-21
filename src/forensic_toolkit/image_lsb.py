@@ -12,6 +12,7 @@ def embed_bits_in_image(
     output_path: str | Path,
     bits: list[int],
     key: bytes,
+    start_offset: int = 0,
 ) -> None:
     """
     Embed bits at password-derived pseudorandom RGB positions.
@@ -37,10 +38,21 @@ def embed_bits_in_image(
     width, height = image.size
     capacity = width * height * 3
 
-    if len(bits) > capacity:
+    if not 0 <= start_offset <= capacity:
+        raise ValueError("Invalid starting offset.")
+
+    available_capacity = capacity - start_offset
+ 
+    if len(bits) > available_capacity:
         raise ValueError("Payload is too large for this image.")
 
-    positions = generate_positions(capacity, len(bits), key)
+    positions = generate_positions(
+        available_capacity,
+        len(bits),
+        key
+    )
+
+    positions = [position + start_offset for position in positions]
     pixels = image.load()
 
     for bit, position in zip(bits, positions):
@@ -65,6 +77,7 @@ def extract_bits_from_image(
     image_path: str | Path,
     bit_count: int,
     key: bytes,
+    start_offset: int = 0
 ) -> list[int]:
     """
     Extract bits using the same pseudorandom RGB positions.
@@ -84,10 +97,21 @@ def extract_bits_from_image(
     width, height = image.size
     capacity = width * height * 3
 
-    if bit_count > capacity:
+    if not 0 <= start_offset <= capacity:
+        raise ValueError("Invalid starting offset.")
+
+    available_capacity = capacity - start_offset
+
+    if bit_count > available_capacity:
         raise ValueError("Requested bits exceed image capacity.")
 
-    positions = generate_positions(capacity, bit_count, key)
+    positions = generate_positions(
+        available_capacity,
+        bit_count,
+        key
+    )
+
+    positions = [position + start_offset for position in positions]
     pixels = image.load()
 
     extracted_bits = []
