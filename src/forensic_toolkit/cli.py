@@ -144,15 +144,42 @@ def embed(
     """Embed a payload inside a PNG or BMP image."""
 
     try:
-        embed_file_in_image(
+        stats = embed_file_in_image(
             carrier_path=carrier,
             payload_path=payload,
             output_path=output,
             password=password,
         )
 
-        console.print("[green]Embedding successful![/green]")
+        console.print("\n[green]Embedding successful![/green]")
         console.print(f"Output image: {output}")
+
+        table = Table(title="Embedding Summary")
+        table.add_column("Property", style="cyan")
+        table.add_column("Value", style="green")
+
+        table.add_row(
+            "Original payload size",
+            f"{stats['payload_size_bytes']} bytes",
+        )
+        table.add_row(
+            "Envelope size",
+            f"{stats['envelope_size_bytes']} bytes",
+        )
+        table.add_row(
+            "Total embedded bits",
+            f"{stats['embedded_bits']} bits",
+        )
+        table.add_row(
+            "Carrier capacity",
+            f"{stats['capacity_bits']} bits",
+        )
+        table.add_row(
+            "Capacity used",
+            f"{stats['capacity_used_percent']:.4f}%",
+        )
+
+        console.print(table)
 
     except (OSError, ValueError) as error:
         console.print(f"[red]Error:[/red] {error}")

@@ -116,7 +116,7 @@ def embed_file_in_image(
     payload_path: str | Path,
     output_path: str | Path,
     password: str | None = None,
-) -> None:
+) -> dict:
 
     carrier_path = Path(carrier_path)
     payload_path = Path(payload_path)
@@ -196,6 +196,14 @@ def embed_file_in_image(
     finally:
         if temporary_path.exists():
             temporary_path.unlink()
+
+    return {
+        "payload_size_bytes": len(payload),
+        "envelope_size_bytes": len(envelope),
+        "embedded_bits": required_bits,
+        "capacity_bits": capacity,
+        "capacity_used_percent": (required_bits / capacity) * 100,
+    }
 
 def extract_bootstrap(image_path: str | Path) -> tuple[bytes, int, int]:
     """Read bootstrap information from the first RGB channel positions."""
@@ -308,3 +316,5 @@ def extract_file_from_image(
     output_path.write_bytes(payload)
 
     return output_path
+
+
