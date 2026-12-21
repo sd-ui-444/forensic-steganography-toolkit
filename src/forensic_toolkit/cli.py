@@ -30,6 +30,10 @@ def inspect(file_path: str):
 
         table.add_row("File name", result["file_name"])
         table.add_row("Detected format", result["format"])
+        table.add_row(
+            "Magic bytes",
+            result["report"].magic_bytes.hex(" ").upper(),
+        )
         table.add_row("File size", str(analysis["file_size"]))
         table.add_row(
             "Trailing data",
@@ -43,6 +47,22 @@ def inspect(file_path: str):
 
         console.print(table)
         if analysis["format"] in ("PNG", "BMP"):
+            metadata = analysis["metadata"]
+
+            metadata_table = Table(title="Image Metadata")
+            metadata_table.add_column("Property", style="cyan")
+            metadata_table.add_column("Value", style="green")
+
+            metadata_table.add_row("Format", str(metadata["format"]))
+            metadata_table.add_row("Dimensions", f"{metadata['width']} x {metadata['height']}")
+            metadata_table.add_row("Color mode", str(metadata["mode"]))
+            metadata_table.add_row("Color channels", str(metadata["color_channels"]))
+            metadata_table.add_row("Transparency", str(metadata["has_transparency"]))
+            metadata_table.add_row("EXIF entries", str(len(metadata["exif"])))
+
+            console.print(metadata_table)
+
+            
             display_image_forensics(analysis)
 
     except (FileNotFoundError, ValueError) as error:

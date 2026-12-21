@@ -11,6 +11,7 @@ from forensic_toolkit.image_forensics import (
     analyze_bit_planes,
     analyze_lsb_patterns,
 )
+from forensic_toolkit.image_forensics import analyze_image_metadata
 
 
 @pytest.fixture
@@ -106,3 +107,42 @@ def test_lsb_analysis_missing_file(tmp_path):
 
     with pytest.raises(FileNotFoundError):
         analyze_lsb_patterns(missing_path)
+
+def test_analyze_image_metadata_rgb(tmp_path):
+    image_path = tmp_path / "test.png"
+
+    image = Image.new("RGB", (100, 50))
+    image.save(image_path)
+
+    metadata = analyze_image_metadata(image_path)
+
+    assert metadata["format"] == "PNG"
+    assert metadata["width"] == 100
+    assert metadata["height"] == 50
+    assert metadata["mode"] == "RGB"
+    assert metadata["color_channels"] == 3
+    assert metadata["has_transparency"] is False
+
+
+def test_analyze_image_metadata_rgba(tmp_path):
+    image_path = tmp_path / "transparent.png"
+
+    image = Image.new("RGBA", (100, 50))
+    image.save(image_path)
+
+    metadata = analyze_image_metadata(image_path)
+
+    assert metadata["has_transparency"] is True
+    assert metadata["color_channels"] == 4
+
+
+def test_analyze_image_metadata_palette_transparency(tmp_path):
+    image_path = tmp_path / "palette.png"
+
+    image = Image.new("P", (100, 50))
+    image.save(image_path, transparency=0)
+
+    metadata = analyze_image_metadata(image_path)
+
+    assert metadata["mode"] == "P"
+    assert metadata["has_transparency"] is True

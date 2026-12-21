@@ -126,3 +126,27 @@ def analyze_lsb_patterns(image_path: str | Path) -> dict:
         }
 
     return results
+
+from pathlib import Path
+from PIL import Image
+
+
+def analyze_image_metadata(image_path: str | Path) -> dict:
+    """Extract basic metadata from a PNG or BMP image."""
+
+    with Image.open(image_path) as image:
+        bands = image.getbands()
+
+        metadata = {
+            "format": image.format,
+            "width": image.width,
+            "height": image.height,
+            "mode": image.mode,
+            "color_channels": len(bands),
+            "has_transparency": (
+                "A" in bands or "transparency" in image.info
+            ),
+            "exif": dict(image.getexif()),
+        }
+
+    return metadata

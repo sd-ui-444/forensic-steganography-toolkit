@@ -9,6 +9,7 @@ from forensic_toolkit.image_forensics import (
     analyze_channel_statistics,
     analyze_bit_planes,
     analyze_lsb_patterns,
+    analyze_image_metadata,
 )
 
 
@@ -49,6 +50,7 @@ class ImagePlugin(FormatPlugin):
         result["channel_statistics"] = analyze_channel_statistics(file_path)
         result["bit_planes"] = analyze_bit_planes(file_path)
         result["lsb_patterns"] = analyze_lsb_patterns(file_path)
+        result["metadata"] = analyze_image_metadata(file_path)
 
         return result
 
